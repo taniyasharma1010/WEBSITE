@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus Lock Tasks</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      width: 100%;
+      max-width: 400px;
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    h2 { margin-top: 0; text-align: center; }
+    .status-box {
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .locked { background-color: #ff4d4d33; color: #ff6b6b; border: 1px solid #ff6b6b; }
+    .unlocked { background-color: #2ecc7133; color: #2ecc71; border: 1px solid #2ecc71; }
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #2c2c2c;
+      color: white;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #4e89ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #2c2c2c;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    li.done span { text-decoration: line-through; color: #888; }
+    .task-left { display: flex; align-items: center; gap: 10px; }
+    .delete-btn { background: #ff4d4d; padding: 6px 10px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Daily Focus Gate</h2>
+  <div id="status" class="status-box unlocked">
+    Apps Unlocked! Add a task to start focusing.
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="taskInput" placeholder="Write your task...">
+    <button onclick="addTask()">Add</button>
+  </div>
+
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('focusTasks')) || [];
+
+  function saveAndRender() {
+    localStorage.setItem('focusTasks', JSON.stringify(tasks));
+    const list = document.getElementById('taskList');
+    const status = document.getElementById('status');
+    list.innerHTML = '';
+
+    let pendingCount = 0;
+
+    tasks.forEach((task, index) => {
+      if (!task.done) pendingCount++;
+      const li = document.createElement('li');
+      if (task.done) li.classList.add('done');
+
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${index})">
+          <span>${task.text}</span>
+        </div>
+        <button class="delete-btn" onclick="deleteTask(${index})">X</button>
+      `;
+      list.appendChild(li);
+    });
+
+    if (pendingCount > 0) {
+      status.className = 'status-box locked';
+      status.textContent = `LOCKED: ${pendingCount} task(s) left before YouTube/IG!`;
+    } else {
+      status.className = 'status-box unlocked';
+      status.textContent = 'UNLOCKED: All tasks complete!';
+    }
+  }
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const text = input.value.trim();
+    if (text === '') return;
+    tasks.push({ text: text, done: false });
+    input.value = '';
+    saveAndRender();
+  }
+
+  function toggleTask(index) {
+    tasks[index].done = !tasks[index].done;
+    saveAndRender();
+  }
+
+  function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveAndRender();
+  }
+
+  saveAndRender();
+</script>
+
+</body>
+</html>
